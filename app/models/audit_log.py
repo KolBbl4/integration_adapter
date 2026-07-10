@@ -5,6 +5,10 @@ from app.models.base import Base
 
 
 class AuditLog(Base):
+    """
+    Модель для хранения полного аудита каждого запроса.
+    Содержит входящий JSON, сгенерированный XML, ответ 1С и статус обработки.
+    """
     __tablename__ = "audit_logs"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid4)

@@ -3,6 +3,10 @@ from app.schemas.request import OrderRequest
 
 
 def json_to_xml(order: OrderRequest) -> str:
+    """
+    Преобразует Pydantic-схему заказа (OrderRequest) в XML-строку,
+    понятную для 1С. Использует стандартный xml.etree.ElementTree.
+    """
     root = ET.Element("Order")
     ET.SubElement(root, "Number").text = order.order_number
     ET.SubElement(root, "CustomerName").text = order.customer_name

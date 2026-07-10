@@ -5,6 +5,10 @@ from fastapi import Depends
 
 
 async def get_db_session() -> AsyncSession:
+    """
+    Зависимость FastAPI, предоставляющая асинхронную сессию БД.
+    Сессия автоматически закрывается после завершения запроса (через yield).
+    """
     async with AsyncSessionLocal() as session:
         yield session
 

@@ -13,6 +13,10 @@ async def get_status(
     request_id: UUID,
     session: AsyncSession = Depends(get_db_session),
 ):
+    """
+    Эндпоинт для проверки статуса обработки запроса по его ID.
+    Возвращает статус, код ответа 1С, ошибку и первые 200 символов XML.
+    """
     log = await session.get(AuditLog, request_id)
     if not log:
         raise HTTPException(

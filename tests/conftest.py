@@ -7,11 +7,14 @@ from app.models.base import Base
 from app.api.deps import get_db_session
 from app.core.config import settings
 
+# Для тестов используем SQLite в памяти — не требует установки PostgreSQL
 TEST_DATABASE_URL = "sqlite+aiosqlite://"
 
 
 @pytest_asyncio.fixture(scope="session")
 async def engine():
+    """Фикстура: создаёт тестовую БД SQLite в памяти со всеми таблицами.
+    После завершения всех тестов удаляет таблицы и закрывает соединение."""
     engine = create_async_engine(TEST_DATABASE_URL, echo=False)
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -23,6 +26,7 @@ async def engine():
 
 @pytest_asyncio.fixture
 async def db_session(engine) -> AsyncSession:
+    """Фикстура: создаёт новую сессию БД для каждого теста."""
     session_factory = async_sessionmaker(engine, expire_on_commit=False)
     async with session_factory() as session:
         yield session
@@ -30,6 +34,8 @@ async def db_session(engine) -> AsyncSession:
 
 @pytest_asyncio.fixture
 async def client(db_session: AsyncSession):
+    """Фикстура: HTTP-клиент для тестирования FastAPI-приложения.
+    Подменяет зависимость get_db_session на тестовую сессию SQLite."""
     async def override_get_db_session():
         yield db_session
 

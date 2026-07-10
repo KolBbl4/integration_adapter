@@ -3,6 +3,11 @@ from app.core.config import settings
 
 
 async def get_api_key(api_key: str | None = Header(None)) -> str:
+    """
+    Зависимость FastAPI для аутентификации по API-ключу.
+    Читает заголовок 'api-key', проверяет наличие в словаре из .env.
+    Возвращает имя клиента (client_id) или вызывает 401 ошибку.
+    """
     client_id = settings.api_keys_dict.get(api_key)
     if client_id is None:
         raise HTTPException(

@@ -5,6 +5,7 @@ from httpx import AsyncClient
 
 API_KEY = "test-key"
 
+# Валидные данные заказа, используемые в нескольких тестах
 VALID_PAYLOAD = {
     "order_number": "ORD-001",
     "customer_name": "Test Customer",
@@ -15,12 +16,14 @@ VALID_PAYLOAD = {
 
 @pytest.mark.asyncio
 async def test_missing_api_key(client: AsyncClient):
+    """Тест: запрос без API-ключа должен вернуть 401."""
     response = await client.post("/api/v1/integrate", json=VALID_PAYLOAD)
     assert response.status_code == 401
 
 
 @pytest.mark.asyncio
 async def test_invalid_api_key(client: AsyncClient):
+    """Тест: запрос с неверным API-ключом должен вернуть 401."""
     response = await client.post(
         "/api/v1/integrate",
         json=VALID_PAYLOAD,
@@ -31,6 +34,7 @@ async def test_invalid_api_key(client: AsyncClient):
 
 @pytest.mark.asyncio
 async def test_invalid_json_body(client: AsyncClient):
+    """Тест: запрос с невалидным JSON должен вернуть 422."""
     response = await client.post(
         "/api/v1/integrate",
         json={"invalid": "data"},
@@ -41,6 +45,7 @@ async def test_invalid_json_body(client: AsyncClient):
 
 @pytest.mark.asyncio
 async def test_successful_integration(client: AsyncClient):
+    """Тест: успешная интеграция (1С ответила 200) должна вернуть status=success."""
     with patch("app.services.integrator.send_to_1c") as mock_send:
         mock_send.return_value = (200, "<Response>OK</Response>")
 
@@ -58,6 +63,7 @@ async def test_successful_integration(client: AsyncClient):
 
 @pytest.mark.asyncio
 async def test_integration_1c_error(client: AsyncClient):
+    """Тест: если 1С вернула 500, запись в аудите должна иметь status=error."""
     with patch("app.services.integrator.send_to_1c") as mock_send:
         mock_send.return_value = (500, "Internal Server Error")
 
@@ -75,6 +81,7 @@ async def test_integration_1c_error(client: AsyncClient):
 
 @pytest.mark.asyncio
 async def test_get_status_not_found(client: AsyncClient):
+    """Тест: запрос статуса несуществующего ID должен вернуть 404."""
     response = await client.get(
         "/api/v1/status/00000000-0000-0000-0000-000000000000"
     )
@@ -83,6 +90,7 @@ async def test_get_status_not_found(client: AsyncClient):
 
 @pytest.mark.asyncio
 async def test_get_status_success(client: AsyncClient):
+    """Тест: после успешной интеграции эндпоинт статуса должен вернуть корректные данные."""
     with patch("app.services.integrator.send_to_1c") as mock_send:
         mock_send.return_value = (200, "<Response>OK</Response>")
         post_resp = await client.post(
